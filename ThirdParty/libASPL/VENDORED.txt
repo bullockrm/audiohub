@@ -1,0 +1,2 @@
+libASPL v3.1.2 (commit 633e0f7, 2025-04-14), vendored unmodified from https://github.com/gavv/libASPL (MIT).
+Only include/ and src/*.cpp|hpp are copied; the CMake build and generator inputs (*.json) are not needed here.

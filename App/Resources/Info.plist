@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key><string>en</string>
+	<key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+	<key>CFBundleName</key><string>AudioHub</string>
+	<key>CFBundleDisplayName</key><string>AudioHub</string>
+	<key>CFBundleIconName</key><string>AppIcon</string>
+	<key>CFBundlePackageType</key><string>APPL</string>
+	<key>CFBundleShortVersionString</key><string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>LSApplicationCategoryType</key><string>public.app-category.music</string>
+	<key>NSHumanReadableCopyright</key><string>AudioHub, for personal use. Includes libASPL (MIT).</string>
+	<key>LSMinimumSystemVersion</key><string>14.2</string>
+	<key>LSUIElement</key><true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>macOS counts reading AudioHub's virtual devices as microphone access. AudioHub never records your microphone; it needs this to play virtual-device audio to your speakers.</string>
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>AudioHub captures audio from apps so it can apply EQ and route it to your outputs and the loopback device.</string>
+</dict>
+</plist>

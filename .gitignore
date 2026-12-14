@@ -1,0 +1,10 @@
+*.xcodeproj
+build/
+DerivedData/
+.build/
+*.o
+.DS_Store
+xcuserdata/
+# iCloud Drive conflict copies (e.g. "AudioHub 2.xcodeproj", "Engines 2.swift")
+* [0-9].*
+*.swp
