@@ -14,9 +14,11 @@
 #   SIGN="Apple Development: ..." or SIGN=- for ad hoc (default: your Developer ID or Apple Development
 #        identity if you have one, else ad hoc; with ad hoc, macOS asks for permissions again after each rebuild)
 #   APPDIR=/Applications  where `make install` puts the app
-#   VERSION=1.0
+#   VERSION=1.0.0
+#   SWIFTFLAGS=...       extra `swift build` flags (Homebrew passes --disable-sandbox)
 
-VERSION  ?= 1.0
+VERSION  ?= 1.0.0
+SWIFTFLAGS ?=
 BUILDNUM := $(shell date +%Y%m%d.%H%M)
 CONFIG   ?= release
 ARCHS    ?= $(shell uname -m)
@@ -84,8 +86,8 @@ $(BUILD)/AudioHub-bin: FORCE
 	@echo "== app ($(CONFIG), $(ARCHS))"
 	@mkdir -p $(BUILD)
 	@bins=""; for a in $(ARCHS); do \
-	    swift build -c $(CONFIG) --triple $$a-apple-macosx$(MIN_OS) || exit 1; \
-	    cp "$$(swift build -c $(CONFIG) --triple $$a-apple-macosx$(MIN_OS) --show-bin-path)/AudioHub" $(BUILD)/AudioHub-$$a || exit 1; \
+	    swift build $(SWIFTFLAGS) -c $(CONFIG) --triple $$a-apple-macosx$(MIN_OS) || exit 1; \
+	    cp "$$(swift build $(SWIFTFLAGS) -c $(CONFIG) --triple $$a-apple-macosx$(MIN_OS) --show-bin-path)/AudioHub" $(BUILD)/AudioHub-$$a || exit 1; \
 	    bins="$$bins $(BUILD)/AudioHub-$$a"; \
 	done; \
 	lipo -create $$bins -output $@

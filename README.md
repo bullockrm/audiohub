@@ -25,6 +25,29 @@ Requires macOS 14.2 or later (process taps). Apple Silicon and Intel.
 
 Built and used daily by one person. Expect rough edges; issues and pull requests are welcome.
 
+## Install with Homebrew
+
+```sh
+brew install bullockrm/tap/audiohub
+ln -sfn "$(brew --prefix)/opt/audiohub/AudioHub.app" /Applications/AudioHub.app
+open /Applications/AudioHub.app
+```
+
+Homebrew builds AudioHub on your Mac (about a minute; it needs the Command Line Tools, which Homebrew already
+installs). Then, in AudioHub's **Setup** tab, click **Install driver…**: it asks for your password and restarts
+the macOS audio service. Allow the two permissions macOS asks for:
+
+- **Microphone**: macOS treats reading a virtual device as microphone access. AudioHub never records your mic.
+- **System Audio Recording**: needed to capture individual apps.
+
+Update with `brew upgrade audiohub` (macOS asks for the permissions again after an upgrade, because the build is
+signed on your Mac). To remove it: quit AudioHub, then
+
+```sh
+brew uninstall audiohub && rm /Applications/AudioHub.app
+sudo rm -rf /Library/Audio/Plug-Ins/HAL/AudioHubLoopback.driver && sudo killall coreaudiod
+```
+
 ## Install from source
 
 You need only Apple's free Command Line Tools, not Xcode:
