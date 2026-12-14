@@ -56,6 +56,13 @@ Package for another Mac: `make package` / `scripts/package.sh` -> `build/package
 (universal, hardened runtime; `NOTARY_PROFILE=` notarizes with a Developer ID). Without notarization the other Mac
 needs `xattr -dr com.apple.quarantine /Applications/AudioHub.app`, then Setup -> Install driver and the permissions.
 
+Releases and Homebrew: public repos `bullockrm/audiohub` (this) and `bullockrm/homebrew-tap` (`Formula/audiohub.rb`,
+checked out at `$(brew --repository)/Library/Taps/bullockrm/homebrew-tap`). The formula runs
+`make app SIGN=- VERSION=... SWIFTFLAGS=--disable-sandbox` and installs AudioHub.app into the keg; the user links it
+into /Applications and installs the driver from Setup. To release: bump `VERSION` in the Makefile, commit, tag
+`vX.Y.Z`, push the tag, `gh release create`, then update `url`/`version`/`sha256` in the formula. The formula uses the
+codeload.github.com URL because github.com/.../archive returned an HTML page to downloads from this Mac.
+
 Install the driver by hand: Setup tab -> Install driver (admin prompt, restarts coreaudiod), or
 `sudo scripts/install_driver.sh <path to AudioHubLoopback.driver>`.
 Logs: `log show --last 5m --predicate 'process == "coreaudiod"'`. Hangs: Activity Monitor -> Sample Process.
