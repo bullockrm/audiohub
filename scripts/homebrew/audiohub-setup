@@ -1,0 +1,75 @@
+#!/bin/bash
+# audiohub-setup: finishes a Homebrew install of AudioHub, which Homebrew itself can't do (it may not write
+# to /Applications or /Library). Run it after `brew install` and after each `brew upgrade`.
+#
+#   audiohub-setup              link AudioHub into /Applications, install or update the audio driver, open it
+#   audiohub-setup --uninstall  remove the link and the driver (then run `brew uninstall audiohub`)
+#
+# The formula replaces @OPT_PREFIX@ with Homebrew's stable path for AudioHub (e.g. /opt/homebrew/opt/audiohub).
+set -euo pipefail
+
+OPT="@OPT_PREFIX@"
+APP="${AUDIOHUB_APP:-$OPT/AudioHub.app}"
+LIBEXEC="${AUDIOHUB_LIBEXEC:-$OPT/libexec}"
+LINK=/Applications/AudioHub.app
+HAL_DRIVER=/Library/Audio/Plug-Ins/HAL/AudioHubLoopback.driver
+NEW_DRIVER="$APP/Contents/Resources/AudioHubLoopback.driver"
+
+cdhash() { codesign -dvvv "$1" 2>&1 | grep '^CDHash=' || true; }
+
+uninstall() {
+    pkill -x AudioHub && sleep 1 || true
+    if [ -L "$LINK" ]; then
+        rm "$LINK"
+        echo "Removed $LINK"
+    fi
+    if [ -e "$HAL_DRIVER" ]; then
+        echo "Removing the audio driver (needs your password; restarts the macOS audio service)"
+        sudo "$LIBEXEC/uninstall_driver.sh"
+    fi
+    echo "Done. Now run: brew uninstall audiohub"
+    echo "Your settings stay in ~/Library/Application Support/AudioHub."
+}
+
+setup() {
+    [ -d "$APP" ] || { echo "error: $APP not found. Run: brew install bullockrm/tap/audiohub" >&2; exit 1; }
+
+    # 1. Applications: a symlink to Homebrew's copy, so `brew upgrade` updates it in place.
+    if [ -L "$LINK" ] || [ ! -e "$LINK" ]; then
+        ln -sfn "$APP" "$LINK"
+    else
+        # A real AudioHub.app from another install (make install, a zip). Keep it recoverable.
+        trashed="$HOME/.Trash/AudioHub-$(date +%Y%m%d-%H%M%S).app"
+        pkill -x AudioHub && sleep 1 || true
+        mv "$LINK" "$trashed"
+        ln -sfn "$APP" "$LINK"
+        echo "Moved the previous $LINK to the Trash."
+    fi
+    echo "Linked $LINK"
+
+    # 2. The audio driver, only when it is missing or differs (reinstalling restarts the audio service).
+    if [ -n "$(cdhash "$HAL_DRIVER")" ] && [ "$(cdhash "$HAL_DRIVER")" = "$(cdhash "$NEW_DRIVER")" ]; then
+        echo "Audio driver is up to date."
+    else
+        echo "Installing the audio driver (needs your password; restarts the macOS audio service)"
+        sudo "$LIBEXEC/install_driver.sh" "$NEW_DRIVER"
+        sleep 2
+    fi
+
+    # 3. Start it. It lives in the menu bar (no Dock icon or window).
+    pkill -x AudioHub && sleep 1 || true
+    open "$LINK"
+    cat <<EOF
+
+AudioHub is running: look for its icon in the menu bar.
+Allow Microphone and System Audio Recording when macOS asks (again after each upgrade).
+To start it at login: System Settings > General > Login Items > + > AudioHub.
+EOF
+}
+
+case "${1:-}" in
+    "") setup ;;
+    --uninstall) uninstall ;;
+    -h|--help) sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//' ;;
+    *) echo "usage: audiohub-setup [--uninstall]" >&2; exit 2 ;;
+esac

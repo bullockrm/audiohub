@@ -58,8 +58,10 @@ needs `xattr -dr com.apple.quarantine /Applications/AudioHub.app`, then Setup ->
 
 Releases and Homebrew: public repos `bullockrm/audiohub` (this) and `bullockrm/homebrew-tap` (`Formula/audiohub.rb`,
 checked out at `$(brew --repository)/Library/Taps/bullockrm/homebrew-tap`). The formula runs
-`make app SIGN=- VERSION=... SWIFTFLAGS=--disable-sandbox` and installs AudioHub.app into the keg; the user links it
-into /Applications and installs the driver from Setup. To release: bump `VERSION` in the Makefile, commit, tag
+`make app SIGN=- VERSION=... SWIFTFLAGS=--disable-sandbox`, installs AudioHub.app into the keg, the driver scripts
+into libexec and `scripts/homebrew/audiohub-setup` into bin (`@OPT_PREFIX@` replaced). Homebrew's sandbox can't write
+/Applications or /Library, so the user runs `audiohub-setup` (symlink into /Applications, driver via sudo when its
+CDHash differs, open) after install and each upgrade; `--uninstall` undoes it. To release: bump `VERSION` in the Makefile, commit, tag
 `vX.Y.Z`, push the tag, `gh release create`, then update `url`/`version`/`sha256` in the formula. The formula uses the
 codeload.github.com URL because github.com/.../archive returned an HTML page to downloads from this Mac.
 

@@ -29,24 +29,24 @@ Built and used daily by one person. Expect rough edges; issues and pull requests
 
 ```sh
 brew install bullockrm/tap/audiohub
-ln -sfn "$(brew --prefix)/opt/audiohub/AudioHub.app" /Applications/AudioHub.app
-open /Applications/AudioHub.app
+audiohub-setup
 ```
 
 Homebrew builds AudioHub on your Mac (about a minute; it needs the Command Line Tools, which Homebrew already
-installs). Then, in AudioHub's **Setup** tab, click **Install driver…**: it asks for your password and restarts
-the macOS audio service. Allow the two permissions macOS asks for:
+installs). `audiohub-setup` does what Homebrew can't: it puts AudioHub in Applications, installs the audio driver
+(asks for your password and restarts the macOS audio service) and opens AudioHub. Look for its icon in the menu
+bar, and allow the two permissions macOS asks for:
 
 - **Microphone**: macOS treats reading a virtual device as microphone access. AudioHub never records your mic.
 - **System Audio Recording**: needed to capture individual apps.
 
-Update with `brew upgrade audiohub` (macOS asks for the permissions again after an upgrade, because the build is
-signed on your Mac). To remove it: quit AudioHub, then
+To start it at login: System Settings → General → Login Items → **+** → AudioHub.
 
-```sh
-brew uninstall audiohub && rm /Applications/AudioHub.app
-sudo rm -rf /Library/Audio/Plug-Ins/HAL/AudioHubLoopback.driver && sudo killall coreaudiod
-```
+**Update:** `brew upgrade audiohub && audiohub-setup`. macOS asks for the permissions again after an upgrade,
+because the build is signed on your Mac.
+
+**Remove:** `audiohub-setup --uninstall && brew uninstall audiohub`. Your settings stay in
+`~/Library/Application Support/AudioHub`.
 
 ## Install from source
 

@@ -17,7 +17,7 @@
 #   VERSION=1.0.0
 #   SWIFTFLAGS=...       extra `swift build` flags (Homebrew passes --disable-sandbox)
 
-VERSION  ?= 1.0.0
+VERSION  ?= 1.0.1
 SWIFTFLAGS ?=
 BUILDNUM := $(shell date +%Y%m%d.%H%M)
 CONFIG   ?= release
