@@ -1,7 +1,7 @@
 # AudioHub: working notes for Claude Code
 
 Open-source (MIT) macOS menu bar app: Loopback-style routing + BlackHole-style virtual devices + per-output
-parametric EQ. Maintained by one person; GitHub repo (see git remote). macOS 14.2+, Xcode, Swift 5.9.
+parametric EQ. Maintained by one person; GitHub repo (see git remote). macOS 14.2+, Command Line Tools, Swift 5 mode.
 
 ## What it is
 
@@ -24,39 +24,39 @@ device) or into a virtual device (injector). Virtual devices are only needed whe
 
 ## Build and test
 
-```
-brew install xcodegen          # once
-xcodegen generate              # after adding/removing files or editing project.yml
-xcodebuild -project AudioHub.xcodeproj -scheme AudioHub -configuration Debug build
-```
-Set `DEVELOPMENT_TEAM` (project.yml or Xcode) or use automatic signing. The app target embeds the
-driver (post-build script copies `AudioHubLoopback.driver` into the app's Resources).
+No Xcode: everything builds with the Command Line Tools (`xcode-select -p` = /Library/Developer/CommandLineTools).
+- `Package.swift`: SwiftPM, targets `AHDSP` (C, `DSP/`, header in `DSP/include/`) and `AudioHub` (Swift, `App/`,
+  `import AHDSP`). Swift 5 language mode (tools-version 5.9).
+- `Makefile`: `make` (build/AudioHub.app), `make run` (debug build, launched), `make test`, `make install`
+  (app to /Applications + driver via sudo only when its CDHash changed), `make uninstall`, `make package`.
+  The driver bundle is built with clang++ directly (no SwiftPM). The icon is made with sips + iconutil from
+  `scripts/icon/AppIcon-1024.png` (drawn by `scripts/icon/make_icon.swift`). Info.plist files are templates with
+  `@VERSION@`/`@BUILD@`; `VERSION` lives in the Makefile, the build number is the date/time.
+- The bundle is assembled and signed in `$(getconf DARWIN_USER_TEMP_DIR)AudioHub-build` (`make -s print-STAGED`),
+  then copied to build/: iCloud/File Provider re-adds xattrs under ~/Documents within a second and codesign
+  rejects them. `make install` copies from that stage.
+- Signing: `scripts/find_identity.sh` picks Developer ID, else Apple Development, else ad hoc; `SIGN=` overrides.
+  Ad hoc means macOS re-asks for permissions after every rebuild.
+- **`@ViewState`, not `@State`.** In the macOS 27 SDK `@State` is a macro whose plugin ships only with Xcode;
+  `App/UI/ViewState.swift` aliases the plain property wrapper. Other SwiftUI macros would hit the same wall.
+- Claude can run `make install-app`, but `make install-driver` needs the owner's password.
 
-Portable tests (also run on Linux; no Apple frameworks):
+Portable tests (`make test`; also run on Linux, no Apple frameworks):
 - `scripts/test_dsp.sh`: DSP tests, plain + ASan/UBSan + TSan. Must report 0 failures.
 - `scripts/test_driver_ring.sh`: loopback ring buffer.
 - `scripts/check_driver_syntax.sh`: type-checks `Driver/Driver.cpp` against libASPL using stub headers.
-The Apple-only parts of `DSP/AHDSP.c` (the `*_abl` functions) are only compiled by Xcode.
+The Apple-only parts of `DSP/AHDSP.c` (the `*_abl` functions) are only compiled by the real build.
 
-UI check without clicking the menu bar (Debug builds only): `AudioHub.app/Contents/MacOS/AudioHub -snapshot /path/out.png
-[-snapshotTall YES]` renders the menu window (or the whole Routing tab, 1600 pt tall) offscreen to a PNG after ~3 s
-(`DebugSnapshot` in `AudioHubApp.swift`). Hover and clicks can't be exercised this way.
-Launching from the shell: `xcode-select` may point at Command Line Tools; use `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`.
+UI check without clicking the menu bar (debug builds only): `make CONFIG=debug`, then
+`build/AudioHub.app/Contents/MacOS/AudioHub -snapshot /path/out.png [-snapshotTall YES]` renders the menu window
+(or the whole Routing tab, 1600 pt tall) offscreen to a PNG after ~3 s (`DebugSnapshot` in `AudioHubApp.swift`).
+Hover and clicks can't be exercised this way.
 
-Package for another Mac: `scripts/package.sh` -> `build/package/AudioHub-<version>-<build>.zip` (Release, arm64 + x86_64,
-hardened runtime, signed with the first Developer ID / Apple Development identity, else ad hoc; `IDENTITY=` overrides,
-`NOTARY_PROFILE=` notarizes with a Developer ID). Signing happens in a temp dir because iCloud/File Provider re-adds
-xattrs under ~/Documents and codesign rejects them. Without notarization, the other Mac needs
-`xattr -dr com.apple.quarantine /Applications/AudioHub.app`, then Setup -> Install driver and the two permissions.
+Package for another Mac: `make package` / `scripts/package.sh` -> `build/package/AudioHub-<version>-<build>.zip`
+(universal, hardened runtime; `NOTARY_PROFILE=` notarizes with a Developer ID). Without notarization the other Mac
+needs `xattr -dr com.apple.quarantine /Applications/AudioHub.app`, then Setup -> Install driver and the permissions.
 
-App icon: drawn in code by `scripts/icon/make_icon.swift`; `scripts/icon/make_iconset.sh` regenerates
-`App/Assets.xcassets/AppIcon.appiconset`. Version: `MARKETING_VERSION` in project.yml (Info.plist reads it); the
-package script stamps the build number with the date/time. Setup tab shows the version at the bottom.
-
-The project lives in ~/Documents, which iCloud Drive syncs: conflict copies like `AudioHub 2.xcodeproj` can appear
-after `xcodegen generate`. They are stale duplicates; the real one is `AudioHub.xcodeproj`.
-
-Install the driver: Setup tab -> Install driver (admin prompt, restarts coreaudiod), or
+Install the driver by hand: Setup tab -> Install driver (admin prompt, restarts coreaudiod), or
 `sudo scripts/install_driver.sh <path to AudioHubLoopback.driver>`.
 Logs: `log show --last 5m --predicate 'process == "coreaudiod"'`. Hangs: Activity Monitor -> Sample Process.
 
@@ -66,7 +66,7 @@ Logs: `log show --last 5m --predicate 'process == "coreaudiod"'`. Hangs: Activit
   (DeviceManager diffs a config), `LoopbackRing.hpp` (ring indexed by HAL timestamp, multi-reader).
   Config comes in through the plug-in custom property `'ahcf'` and `/Library/Application Support/AudioHub/devices.plist`.
   Bundle ID `local.audiohub.loopback`, installed as `/Library/Audio/Plug-Ins/HAL/AudioHubLoopback.driver`.
-- `DSP/AHDSP.{h,c}`: pure C11 realtime DSP. `AHOutput` (feeds -> preamp -> EQ -> volume/balance ->
+- `DSP/AHDSP.c` + `DSP/include/AHDSP.h`: pure C11 realtime DSP. `AHOutput` (feeds -> preamp -> EQ -> volume/balance ->
   limiter -> delay -> sink) and `AHMixer` (tapped sources -> channel pairs). Lock-free triple-buffer
   parameter handoff; coefficient glide; no allocation or locks on the audio thread.
 - `App/Model/Models.swift`: `AppState` (persisted JSON at `~/Library/Application Support/AudioHub/state.json`,

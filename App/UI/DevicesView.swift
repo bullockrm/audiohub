@@ -4,8 +4,8 @@ import SwiftUI
 struct DeviceCard: View {
     @EnvironmentObject var router: AudioRouter
     let device: VirtualDevice
-    @State private var name = ""
-    @State private var confirmDelete = false
+    @ViewState private var name = ""
+    @ViewState private var confirmDelete = false
 
     var body: some View {
         let level = router.level(device.uid)

@@ -25,42 +25,49 @@ Requires macOS 14.2 or later (process taps). Apple Silicon and Intel.
 
 Built and used daily by one person. Expect rough edges; issues and pull requests are welcome.
 
-## Install
+## Install from source
 
-No signed release yet, so build it yourself (below). Then open the app, go to **Setup**, click
-**Install driver…** (asks for an admin password and restarts the macOS audio service), and grant the two
-permissions it asks for:
+You need only Apple's free Command Line Tools, not Xcode:
 
-- **Microphone**: macOS treats reading a virtual device as microphone access.
+```sh
+xcode-select --install        # once, if you don't have them
+git clone https://github.com/bullockrm/audiohub.git
+cd audiohub
+make install
+```
+
+`make install` builds the app and its audio driver, puts `AudioHub.app` in `/Applications`, and installs the
+driver in `/Library/Audio/Plug-Ins/HAL`. The driver step asks for your password and restarts the macOS audio
+service (a second of silence). It's skipped when the installed driver is already the same build.
+
+Open AudioHub (it lives in the menu bar) and allow the two permissions it asks for:
+
+- **Microphone**: macOS treats reading a virtual device as microphone access. AudioHub never records your mic.
 - **System Audio Recording**: needed to capture individual apps.
 
-To remove the driver: `sudo scripts/uninstall_driver.sh`.
+To update, `git pull && make install`. To remove everything, `make uninstall` (your settings stay in
+`~/Library/Application Support/AudioHub`).
+
+**Signing.** The build signs with your Developer ID or Apple Development certificate if you have one, otherwise
+ad hoc. Ad hoc works, but macOS asks for the two permissions again after every rebuild. Pick an identity with
+`make install SIGN="Apple Development: you@example.com (ABCDE12345)"`.
 
 ## Build
 
-```sh
-brew install xcodegen
-xcodegen generate
-open AudioHub.xcodeproj   # set your Team under Signing & Capabilities, build the AudioHub scheme
-```
+| Command | What it does |
+| --- | --- |
+| `make` | Builds `build/AudioHub.app` for this Mac (release) |
+| `make run` | Builds a debug app and launches it |
+| `make test` | DSP tests (plain + sanitizers), driver ring buffer, driver type-check |
+| `make install` / `make uninstall` | Installs or removes the app and driver |
+| `make package` | Universal (Apple Silicon + Intel) signed zip in `build/package/` |
+| `make clean` | Removes build output |
 
-From the command line:
+`make package` can also notarize with `NOTARY_PROFILE=` (needs a Developer ID). An app that isn't notarized needs
+`xattr -dr com.apple.quarantine /Applications/AudioHub.app` on another Mac.
 
-```sh
-xcodebuild -project AudioHub.xcodeproj -scheme AudioHub -configuration Debug build
-```
-
-`scripts/package.sh` builds a signed Release zip (arm64 + x86_64). It signs with your Developer ID or Apple
-Development identity if you have one (ad hoc otherwise) and can notarize with `NOTARY_PROFILE=`. An app that
-isn't notarized needs `xattr -dr com.apple.quarantine /Applications/AudioHub.app` on another Mac.
-
-Tests that run without Xcode (also on Linux):
-
-```sh
-scripts/test_dsp.sh            # DSP, plain + sanitizers
-scripts/test_driver_ring.sh    # driver ring buffer
-scripts/check_driver_syntax.sh # type-checks the driver against stub headers
-```
+The Swift app is a Swift package (`Package.swift`), so it also opens in Xcode or any editor with Swift support,
+but nothing requires Xcode. The DSP tests and driver checks also run on Linux.
 
 ## How it works
 

@@ -99,13 +99,13 @@ private struct OutputNode: Identifiable {
 struct PatchBay: View {
     @EnvironmentObject var router: AudioRouter
 
-    @State private var frames: [Port: CGRect] = [:]
-    @State private var drag: (from: Port, point: CGPoint)?
+    @ViewState private var frames: [Port: CGRect] = [:]
+    @ViewState private var drag: (from: Port, point: CGPoint)?
     /// Outputs and apps added with the "Add" menus that have no cable yet.
-    @State private var addedOutputs: [String] = []
-    @State private var addedApps: [String] = []
-    @State private var expanded: Set<String> = []
-    @State private var hovered: Cable?
+    @ViewState private var addedOutputs: [String] = []
+    @ViewState private var addedApps: [String] = []
+    @ViewState private var expanded: Set<String> = []
+    @ViewState private var hovered: Cable?
 
     private static let space = "patchbay"
     /// How far a port pokes out of its card.

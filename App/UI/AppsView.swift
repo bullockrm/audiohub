@@ -6,7 +6,7 @@ import UniformTypeIdentifiers
 /// of your virtual devices.
 struct AppsView: View {
     @EnvironmentObject var router: AudioRouter
-    @State private var search = ""
+    @ViewState private var search = ""
 
     var body: some View {
         VStack(spacing: 0) {

@@ -3,7 +3,7 @@ import SwiftUI
 /// One output at a time: preset, parametric EQ, volume, balance, delay.
 struct OutputsView: View {
     @EnvironmentObject var router: AudioRouter
-    @State private var selectedUID: String?
+    @ViewState private var selectedUID: String?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -59,9 +59,9 @@ struct OutputEditor: View {
     @EnvironmentObject var router: AudioRouter
     let info: AudioDeviceInfo
 
-    @State private var selectedBand: UUID?
-    @State private var isNaming = false
-    @State private var newName = ""
+    @ViewState private var selectedBand: UUID?
+    @ViewState private var isNaming = false
+    @ViewState private var newName = ""
 
     private var uid: String { info.uid }
 

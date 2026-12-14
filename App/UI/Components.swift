@@ -87,7 +87,7 @@ struct LevelMeter: View {
         }
     }
 
-    @State private var smoother = Smoother()
+    @ViewState private var smoother = Smoother()
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1.0 / 24.0)) { _ in

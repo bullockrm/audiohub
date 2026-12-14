@@ -16,7 +16,7 @@ struct EQGraph: View {
         case lpf
     }
 
-    @State private var active: Handle?
+    @ViewState private var active: Handle?
 
     private let minFreq = 20.0
     private let maxFreq = 20000.0

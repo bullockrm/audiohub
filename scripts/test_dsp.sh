@@ -8,7 +8,7 @@ CC="${CC:-cc}"
 OUT="$(mktemp -d)"
 trap 'rm -rf "$OUT"' EXIT
 
-CFLAGS="-std=c11 -O2 -Wall -Wextra -Wno-unused-function"
+CFLAGS="-std=c11 -O2 -Wall -Wextra -Wno-unused-function -Iinclude"
 SRC="AHDSP.c tests/test_dsp.c"
 
 echo "== plain =="

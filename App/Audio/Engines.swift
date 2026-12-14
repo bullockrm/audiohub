@@ -1,3 +1,4 @@
+import AHDSP
 import AudioToolbox
 import CoreAudio
 import Foundation

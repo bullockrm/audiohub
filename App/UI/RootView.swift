@@ -3,7 +3,7 @@ import SwiftUI
 
 struct RootView: View {
     @EnvironmentObject var router: AudioRouter
-    @State private var tab: Tab = .routing
+    @ViewState private var tab: Tab = .routing
 
     enum Tab: String, CaseIterable, Identifiable {
         case routing = "Routing"

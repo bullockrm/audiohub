@@ -7,9 +7,9 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleExecutable</key>
-	<string>$(EXECUTABLE_NAME)</string>
+	<string>AudioHubLoopback</string>
 	<key>CFBundleIdentifier</key>
-	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<string>local.audiohub.loopback</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
@@ -17,9 +17,9 @@
 	<key>CFBundlePackageType</key>
 	<string>BNDL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.0</string>
+	<string>@VERSION@</string>
 	<key>CFBundleVersion</key>
-	<string>1</string>
+	<string>@BUILD@</string>
 	<key>CFPlugInFactories</key>
 	<dict>
 		<key>340E73F5-684A-483C-9FA4-5D78DC7A2786</key>
@@ -33,7 +33,7 @@
 		</array>
 	</dict>
 	<key>NSHumanReadableCopyright</key>
-	<string>AudioHub. Includes libASPL (MIT).</string>
+	<string>AudioHub, MIT licence. Includes libASPL (MIT).</string>
 	<key>sandboxSafe</key>
 	<true/>
 </dict>

@@ -2,7 +2,7 @@
  * Unit tests for the AudioHub DSP core. Portable C; run with scripts/test_dsp.sh
  * (also works under -fsanitize=address,undefined and -fsanitize=thread).
  */
-#include "../AHDSP.h"
+#include "../include/AHDSP.h"
 
 #include <math.h>
 #include <pthread.h>
